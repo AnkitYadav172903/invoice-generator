@@ -1,5 +1,0 @@
-com\example\invoice\InvoiceGeneratorApplication.class
-com\example\invoice\model\InvoiceItem.class
-com\example\invoice\controller\InvoiceController.class
-com\example\invoice\service\PdfService.class
-com\example\invoice\model\Invoice.class
