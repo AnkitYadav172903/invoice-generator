@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        form {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .alert {
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            display: none;
+        }
+        .alert.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .item-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: end;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+        .item-row input {
+            margin: 0;
+            padding: 10px;
+        }
+        .remove-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+        .remove-btn:hover {
+            background: #cc0000;
+        }
+        h3 {
+            margin: 30px 0 15px 0;
+            color: #333;
+            font-size: 1.2em;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        .btn-add {
+            background: #28a745;
+            color: white;
+        }
+        .btn-add:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        .btn-submit {
+            background: #667eea;
+            color: white;
+        }
+        .btn-submit:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .preview {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-size: 14px;
+            border: 2px solid #667eea;
+            display: none;
+        }
+        .preview p {
+            margin: 8px 0;
+            color: #333;
+        }
+        .preview strong {
+            color: #667eea;
+        }
+        .total {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 18px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #667eea;
+        }
+        .item-count {
+            background: #e7f5ff;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #1971c2;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📄 Invoice Generator</h1>
+    
+    <form id="invoiceForm" method="POST" action="/generate" th:object="${invoice}">
+        <div id="errorAlert" class="alert error"></div>
+        
+        <div class="form-group">
+            <label for="customerName">👤 Customer Name *</label>
+            <input type="text" id="customerName" name="customerName" th:value="*{customerName}" required>
+        </div>
+
+        <h3>📦 Invoice Items</h3>
+        <div class="item-count">
+            Total Items: <span id="itemCount">0</span>
+        </div>
+        <div id="items"></div>
+
+        <div class="button-group">
+            <button type="button" class="btn-add" onclick="addItem()">➕ Add Item</button>
+        </div>
+
+        <div class="preview" id="preview">
+            <p><strong>Customer:</strong> <span id="previewCustomer">-</span></p>
+            <p><strong>Items:</strong> <span id="previewCount">0</span></p>
+            <p class="total">💰 Total: Rs. <span id="previewTotal">0.00</span></p>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn-submit" id="submitBtn">✅ Generate Invoice</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function addItem() {
+    const itemsDiv = document.getElementById('items');
+    const index = itemsDiv.children.length;
+    const newRow = document.createElement('div');
+    newRow.classList.add('item-row');
+    newRow.setAttribute('data-index', index);
+    newRow.innerHTML = `
+        <input type="text" name="items[${index}].name" placeholder="Item name" class="item-name" required>
+        <input type="number" name="items[${index}].quantity" placeholder="Qty" class="item-qty" min="1" required>
+        <input type="number" name="items[${index}].price" placeholder="Price" class="item-price" min="0.01" step="0.01" required>
+        <button type="button" class="remove-btn" onclick="removeItem(this)">✕ Remove</button>
+    `;
+    itemsDiv.appendChild(newRow);
+    updatePreview();
+}
+
+function removeItem(btn) {
+    const itemsDiv = document.getElementById('items');
+    if (itemsDiv.children.length > 1) {
+        btn.parentElement.remove();
+        reindexItems();
+        updatePreview();
+    } else {
+        showError('At least one item is required');
+    }
+}
+
+function reindexItems() {
+    const itemsDiv = document.getElementById('items');
+    Array.from(itemsDiv.children).forEach((row, index) => {
+        row.setAttribute('data-index', index);
+        row.querySelector('.item-name').name = `items[${index}].name`;
+        row.querySelector('.item-qty').name = `items[${index}].quantity`;
+        row.querySelector('.item-price').name = `items[${index}].price`;
+    });
+}
+
+function updatePreview() {
+    const customerName = document.getElementById('customerName').value;
+    let total = 0;
+    let count = 0;
+    
+    document.querySelectorAll('.item-row').forEach(row => {
+        const qty = parseInt(row.querySelector('.item-qty').value) || 0;
+        const price = parseFloat(row.querySelector('.item-price').value) || 0;
+        if (qty > 0 && price > 0) {
+            total += qty * price;
+            count++;
+        }
+    });
+    
+    document.getElementById('itemCount').textContent = document.querySelectorAll('.item-row').length;
+    document.getElementById('previewCustomer').textContent = customerName || 'N/A';
+    document.getElementById('previewCount').textContent = count;
+    document.getElementById('previewTotal').textContent = total.toFixed(2);
+    
+    if (customerName && count > 0) {
+        document.getElementById('preview').style.display = 'block';
+    } else {
+        document.getElementById('preview').style.display = 'none';
+    }
+}
+
+function showError(msg) {
+    const alert = document.getElementById('errorAlert');
+    alert.textContent = msg;
+    alert.style.display = 'block';
+    setTimeout(() => alert.style.display = 'none', 5000);
+}
+
+document.getElementById('invoiceForm').addEventListener('submit', (e) => {
+    const items = document.querySelectorAll('.item-row');
+    if (items.length === 0) {
+        e.preventDefault();
+        showError('Please add at least one item');
+        return;
+    }
+    reindexItems();
+});
+
+document.addEventListener('input', updatePreview);
+
+// Initialize with one empty item if items div is empty
+window.addEventListener('load', () => {
+    if (document.getElementById('items').children.length === 0) {
+        addItem();
+    } else {
+        updatePreview();
+    }
+});
+</script>
+</body>
+</html>
