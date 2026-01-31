@@ -1,1 +1,16 @@
-"target/"  
+"# Maven / Java
+target/
+*.class
+*.jar
+*.log
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Others
+*.iml
+*.idea/"  
